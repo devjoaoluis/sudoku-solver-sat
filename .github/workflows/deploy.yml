@@ -25,12 +25,34 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configurar GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
-      - name: Carregar pasta frontend
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: "frontend/package-lock.json"
+
+      - name: Instalar dependências do frontend
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Executar testes do frontend
+        working-directory: ./frontend
+        run: npm test
+
+      - name: Gerar build do frontend
+        working-directory: ./frontend
+        env:
+          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+        run: npm run build
+
+      - name: Carregar build do frontend
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "./frontend"
+          path: "./frontend/dist"
 
       - name: Publicar no GitHub Pages
         id: deployment

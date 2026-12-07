@@ -52,6 +52,11 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    if (window.location.hostname.endsWith('.github.io')) {
+      setPythonOnline(false);
+      return;
+    }
+
     let cancelled = false;
     fetch('/api/health')
       .then((res) => {
